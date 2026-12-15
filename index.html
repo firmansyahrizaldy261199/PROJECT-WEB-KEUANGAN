@@ -54,4 +54,1312 @@
         </div>
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Kata Sandi</label>
-          <input id="auth-password"
+          <input id="auth-password" type="password" required minlength="6" placeholder="Minimal 6 karakter"
+            class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 px-4 py-2.5 text-sm focus:border-emerald-500 focus:outline-none" />
+        </div>
+        <button id="auth-submit-btn" type="submit"
+          class="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 text-sm shadow-md shadow-emerald-600/20 transition">
+          Masuk ke Akun
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app-section" class="hidden pb-16">
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 min-h-16 py-2 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold shadow-sm shrink-0">Rp</div>
+          <div class="min-w-0">
+            <span class="font-bold text-base tracking-tight block leading-tight truncate">DompetKu & Garasi</span>
+            <span id="user-email-label" class="text-[11px] text-slate-500 dark:text-slate-400 block truncate"></span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <input id="month-picker" type="month" onchange="refreshAllData()"
+            class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 sm:px-3 py-1.5 text-xs font-medium focus:outline-none" />
+          <button onclick="exportCSV()" class="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 px-2.5 sm:px-3 py-1.5 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800">
+            CSV
+          </button>
+          <button onclick="toggleTheme()" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs sm:text-sm" title="Mode Gelap/Terang">🌓</button>
+          <button onclick="handleLogout()" class="rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 px-2.5 sm:px-3 py-1.5 text-xs font-semibold hover:bg-rose-100 dark:hover:bg-rose-900/50">
+            Keluar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-6 space-y-6">
+      <div class="flex gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+        <button id="nav-finance" onclick="switchMainTab('finance')"
+          class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-sm transition">
+          Keuangan
+        </button>
+        <button id="nav-vehicle" onclick="switchMainTab('vehicle')"
+          class="px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          Kendaraan & Servis
+        </button>
+      </div>
+
+      <!-- TAB KEUANGAN -->
+      <div id="finance-section" class="space-y-6">
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/70 dark:border-slate-800 shadow-sm">
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Total Saldo Semua Dompet</p>
+            <p id="stat-total-balance" class="text-xl sm:text-2xl font-bold mt-1.5 tabular-nums">Rp 0</p>
+            <p class="text-[11px] text-slate-400 mt-1">Akumulasi seluruh dompet aktif</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/70 dark:border-slate-800 shadow-sm">
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Pemasukan Bulan Ini</p>
+            <p id="stat-month-income" class="text-xl sm:text-2xl font-bold mt-1.5 tabular-nums text-emerald-600 dark:text-emerald-400">Rp 0</p>
+            <p class="text-[11px] text-slate-400 mt-1">Sesuai periode terpilih</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/70 dark:border-slate-800 shadow-sm">
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Pengeluaran Bulan Ini</p>
+            <p id="stat-month-expense" class="text-xl sm:text-2xl font-bold mt-1.5 tabular-nums text-rose-600 dark:text-rose-400">Rp 0</p>
+            <p class="text-[11px] text-slate-400 mt-1">Sesuai periode terpilih</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/70 dark:border-slate-800 shadow-sm">
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Selisih Bersih (Cashflow)</p>
+            <p id="stat-month-net" class="text-xl sm:text-2xl font-bold mt-1.5 tabular-nums text-blue-600 dark:text-blue-400">Rp 0</p>
+            <p class="text-[11px] text-slate-400 mt-1">Pemasukan dikurangi pengeluaran</p>
+          </div>
+        </section>
+
+        <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/70 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="text-sm font-bold">Saldo Per Dompet / Rekening</h2>
+            <button onclick="openModal('wallet-modal')" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline shrink-0">+ Tambah Dompet</button>
+          </div>
+          <div id="wallets-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </section>
+
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/70 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <h2 id="tx-form-title" class="text-base font-bold">Catat Transaksi</h2>
+              <button id="cancel-edit-btn" onclick="resetTxForm()" class="hidden text-xs text-slate-500 hover:underline">Batal Edit</button>
+            </div>
+            <form id="tx-form" onsubmit="saveTransaction(event)" class="space-y-3.5">
+              <input type="hidden" id="tx-id" />
+              <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+                <button type="button" id="type-expense-btn" onclick="setTxType('expense')"
+                  class="py-2 rounded-lg text-xs font-bold bg-rose-600 text-white shadow-sm transition">Pengeluaran</button>
+                <button type="button" id="type-income-btn" onclick="setTxType('income')"
+                  class="py-2 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition">Pemasukan</button>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Nominal (Rp)</label>
+                <input id="tx-amount" type="text" inputmode="numeric" required placeholder="Contoh: 50.000"
+                  oninput="formatRupiahInput(this)"
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 px-3.5 py-2.5 text-base font-bold tabular-nums focus:border-emerald-500 focus:outline-none" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Kategori</label>
+                  <select id="tx-category" required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 px-3 py-2 text-sm"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Dompet</label>
+                  <select id="tx-wallet" required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 px-3 py-2 text-sm"></select>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Tanggal</label>
+                  <input id="tx-date" type="date" required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Catatan</label>
+                  <input id="tx-note" type="text" placeholder="Makan siang, bensin..." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 px-3 py-2 text-sm" />
+                </div>
+              </div>
+              <button type="submit" class="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 text-sm shadow-md shadow-emerald-600/20 transition">
+                Simpan Transaksi
+              </button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-7 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/70 dark:border-slate-800 shadow-sm flex flex-col">
+              <h3 class="text-sm font-bold mb-3">Pengeluaran per Kategori</h3>
+              <div class="relative flex-1 min-h-[210px] flex items-center justify-center">
+                <canvas id="expenseCategoryChart"></canvas>
+              </div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/70 dark:border-slate-800 shadow-sm flex flex-col">
+              <h3 class="text-sm font-bold mb-3">Pemasukan vs Pengeluaran</h3>
+              <div class="relative flex-1 min-h-[210px] flex items-center justify-center">
+                <canvas id="cashflowBarChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/70 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-base font-bold">Anggaran Bulanan</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Pantau batas pengeluaran tiap kategori</p>
+              </div>
+              <button onclick="openModal('budget-modal')" class="rounded-xl bg-slate-100 dark:bg-slate-800 px-3 py-1.5 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 shrink-0">+ Atur Batas</button>
+            </div>
+            <div id="budgets-list" class="space-y-3.5 text-sm"></div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/70 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-base font-bold">Target Tabungan (Goals)</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Progres dana darurat & tujuan khusus</p>
+              </div>
+              <button onclick="openModal('goal-modal')" class="rounded-xl bg-slate-100 dark:bg-slate-800 px-3 py-1.5 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 shrink-0">+ Target Baru</button>
+            </div>
+            <div id="goals-list" class="space-y-3.5 text-sm"></div>
+          </div>
+        </section>
+
+        <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/70 dark:border-slate-800 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <h2 class="text-base font-bold">Riwayat Transaksi</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input id="filter-search" type="text" placeholder="Cari catatan..." oninput="renderTransactions()"
+                class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs" />
+              <select id="filter-type" onchange="renderTransactions()"
+                class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs">
+                <option value="all">Semua Jenis</option>
+                <option value="expense">Pengeluaran</option>
+                <option value="income">Pemasukan</option>
+              </select>
+              <select id="filter-wallet" onchange="renderTransactions()"
+                class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs">
+                <option value="all">Semua Dompet</option>
+              </select>
+            </div>
+          </div>
+          <div id="transactions-list" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
+        </section>
+      </div>
+
+      <!-- TAB KENDARAAN & SERVIS -->
+      <div id="tab-vehicle" class="hidden space-y-6">
+        <div id="vehicle-status-banner" class="hidden rounded-2xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 px-4 py-3 text-xs font-semibold text-emerald-800 dark:text-emerald-200 flex items-center justify-between gap-2">
+          <span id="vehicle-status-text"></span>
+          <button onclick="document.getElementById('vehicle-status-banner').classList.add('hidden')" class="text-emerald-600 dark:text-emerald-300 hover:underline shrink-0">Tutup</button>
+        </div>
+
+        <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/70 dark:border-slate-800 shadow-sm">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-base font-bold">Profil Kendaraan & Odometer Terkini</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Perbarui posisi KM untuk mengecek jatuh tempo penggantian part</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="vehicle-select" onchange="onSelectVehicle()"
+                class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-semibold"></select>
+              <button type="button" onclick="openModal('vehicle-modal')"
+                class="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 text-xs font-semibold shadow-sm transition">+ Motor Baru</button>
+            </div>
+          </div>
+
+          <form onsubmit="updateCurrentOdometer(event)" class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+            <div>
+              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Motor Terpilih</label>
+              <input id="veh-name-display" type="text" readonly placeholder="Belum ada motor terpilih"
+                class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 px-3.5 py-2 text-sm font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">KM Terkini (Odometer)</label>
+              <input id="veh-current-km" type="text" inputmode="numeric" required oninput="formatRupiahInput(this)" placeholder="0"
+                class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm font-bold tabular-nums" />
+            </div>
+            <button type="submit" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 text-xs shadow-sm transition">
+              Update KM Terkini
+            </button>
+          </form>
+        </section>
+
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/70 dark:border-slate-800 shadow-sm">
+            <h3 class="text-base font-bold mb-1">Catat Servis & Part Diganti</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Saran KM penggantian berikutnya dihitung otomatis dari jenis sparepart</p>
+            <form onsubmit="saveServiceLog(event)" class="space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Tanggal Servis</label>
+                  <input id="srv-date" type="date" required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">KM Saat Servis</label>
+                  <input id="srv-km" type="text" inputmode="numeric" required oninput="formatRupiahInput(this); updateNextServiceSuggestion()" placeholder="Contoh: 12.500"
+                    class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-bold tabular-nums" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Part / Item yang Diganti</label>
+                <input id="srv-part" type="text" required oninput="handlePartInputSuggestion()" placeholder="Oli Mesin, Oli Gardan, Roller, Per CVT, Kampas Ganda..."
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Spesifikasi Part / Takaran</label>
+                  <input id="srv-spec" type="text" placeholder="10W-30 0.8L / 18g / 1500 RPM"
+                    class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Rekomendasi Tiap (KM)</label>
+                  <input id="srv-interval" type="text" inputmode="numeric" oninput="formatRupiahInput(this); manualIntervalChanged()" placeholder="Otomatis / isi KM"
+                    class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs tabular-nums" />
+                </div>
+              </div>
+
+              <!-- KOTAK SARAN PENGGANTIAN BERIKUTNYA OTOMATIS -->
+              <div id="srv-suggestion-box" class="hidden rounded-xl border border-blue-200 dark:border-blue-800/70 bg-blue-50/80 dark:bg-blue-950/40 px-3.5 py-2.5 text-xs text-blue-800 dark:text-blue-200">
+                <p id="srv-suggestion-text" class="font-semibold"></p>
+                <p id="srv-suggestion-sub" class="text-[11px] text-blue-600 dark:text-blue-300 mt-0.5"></p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Biaya Servis (Rp)</label>
+                  <input id="srv-cost" type="text" inputmode="numeric" oninput="formatRupiahInput(this)" placeholder="0"
+                    class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-bold tabular-nums" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Bengkel / Catatan</label>
+                  <input id="srv-note" type="text" placeholder="Bengkel / catatan"
+                    class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs" />
+                </div>
+              </div>
+              <label class="flex items-center gap-2 pt-1 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+                <input id="srv-sync-expense" type="checkbox" checked class="rounded border-slate-300 text-emerald-600" />
+                Catat biaya ke riwayat transaksi pengeluaran
+              </label>
+              <button type="submit" class="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 text-xs shadow-sm transition">
+                Simpan Riwayat Servis
+              </button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/70 dark:border-slate-800 shadow-sm">
+            <h3 class="text-base font-bold mb-1">Riwayat Servis & Jadwal Ganti Berikutnya</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Menampilkan saran target KM penggantian berikutnya & sisa KM dari odometer terkini</p>
+            <div id="service-logs-list" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
+          </div>
+        </section>
+
+        <!-- DETAIL SPESIFIKASI TEKNIS MOTOR LENGKAP -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/70 dark:border-slate-800 shadow-sm space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold">Detail Spesifikasi Teknis Motor</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">CVT, kampas ganda, ban depan & belakang, ukuran cakram, kampas rem, oli mesin & oli gardan</p>
+            </div>
+            <button type="button" onclick="saveVehicleSpecs()" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 text-xs font-semibold shadow-sm transition shrink-0">
+              Simpan Spesifikasi
+            </button>
+          </div>
+
+          <!-- Grup 1: CVT & Transmisi -->
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-2.5">1. CVT & Transmisi</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 text-xs">
+              <div>
+                <label class="block font-semibold text-slate-500 dark:text-slate-400 mb-1">Ukuran / Berat Roller</label>
+                <input id="spec-roller" type="text" placeholder="Contoh: 18g x 6 (20x15 mm)"
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-500 dark:text-slate-400 mb-1">Per CVT</label>
+                <input id="spec-cvt-spring" type="text" placeholder="Contoh: 1500 RPM / Standar"
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-500 dark:text-slate-400 mb-1">Per Kampas Ganda</label>
+                <input id="spec-clutch-spring" type="text" placeholder="Contoh: 1500 RPM / 3 per"
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-500 dark:text-slate-400 mb-1">Kampas Ganda</label>
+                <input id="spec-clutch-shoe" type="text" placeholder="Contoh: Standar / Daytona / K44"
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Grup 2: Ban & Kaki-Kaki -->
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-2.5">2. Ban & Suspensi</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 text-xs">
+              <div>
+                <label class="block font-semibold text-slate-500 dark:text-slate-400 mb-1">Merek Ban</label>
+                <input id="spec-tire-brand" type="text" placeholder="Contoh: Pirelli Diablo Rosso / Maxxis"
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-500 dark:text-slate-400 mb-1">Ban Depan (Ukuran)</label>
+                <input id="spec-front-tire" type="text" placeholder="Contoh: 90/80-14 Tubeless"
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-500 dark:text-slate-400 mb-1">Ban Belakang (Ukuran)</label>
+                <input id="spec-rear-tire" type="text" placeholder="Contoh: 100/80-14 Tubeless"
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-500 dark:text-slate-400 mb-1">Tekanan Ban (PSI)</label>
+                <input id="spec-tire-psi" type="text" placeholder="Depan: 29 PSI | Belakang: 33 PSI"
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-500 dark:text-slate-400 mb-1">Takaran Oli Shock Depan</label>
+                <input id="spec-shock-front" type="text" placeholder="Contoh: 65 ml per tabung (10W)"
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-500 dark:text-slate-400 mb-1">Takaran / Spec Shock Belakang</label>
+                <input id="spec-shock-rear" type="text" placeholder="Contoh: Single / Twin shock"
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Grup 3: Sistem Pengereman -->
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-2.5">3. Sistem Pengereman</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 text-xs">
+              <div>
+                <label class="block font-semibold text-slate-500 dark:text-slate-400 mb-1">Ukuran Cakram (Disc Brake)</label>
+                <input id="spec-disc-size" type="text" placeholder="Contoh: 220 mm / 260 mm Floating"
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-500 dark:text-slate-400 mb-1">Kampas Rem (Depan & Belakang)</label>
+                <input id="spec-brake-pad" type="text" placeholder="Contoh: Elig / Daytona / Standar"
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-500 dark:text-slate-400 mb-1">Kaliper Cakram</label>
+                <input id="spec-caliper" type="text" placeholder="Contoh: 1 piston / 2 piston / 4 piston"
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-500 dark:text-slate-400 mb-1">Master Rem</label>
+                <input id="spec-master" type="text" placeholder="Contoh: Standar / Radial / PCX"
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-500 dark:text-slate-400 mb-1">Selang Rem</label>
+                <input id="spec-hose" type="text" placeholder="Contoh: Standar / Braided TDR"
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Grup 4: Oli & Kelistrikan -->
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-2.5">4. Oli & Kelistrikan</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 text-xs">
+              <div>
+                <label class="block font-semibold text-slate-500 dark:text-slate-400 mb-1">Oli Mesin (Merk / SAE / Takaran)</label>
+                <input id="spec-engine-oil" type="text" placeholder="Contoh: SPX2 10W-30 0.8L (800 ml)"
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-500 dark:text-slate-400 mb-1">Oli Gardan (Merk / Takaran)</label>
+                <input id="spec-gear-oil" type="text" placeholder="Contoh: AHM Transmission Oil 120 ml"
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-500 dark:text-slate-400 mb-1">Lampu Utama (Headlight)</label>
+                <input id="spec-headlight" type="text" placeholder="Contoh: LED bawaan / Biled"
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-500 dark:text-slate-400 mb-1">Lampu Sein (Turn Signal)</label>
+                <input id="spec-turn" type="text" placeholder="Contoh: LED / Bohlam"
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-500 dark:text-slate-400 mb-1">Stop Lamp</label>
+                <input id="spec-stop" type="text" placeholder="Contoh: LED / Dual filament"
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2" />
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL TAMBAH MOTOR BARU -->
+  <div id="vehicle-modal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 border border-slate-200 dark:border-slate-800 shadow-xl">
+      <h3 class="text-base font-bold mb-1">Tambah Motor Baru</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Masukkan nama motor dan posisi odometer KM saat ini</p>
+      <form onsubmit="saveNewVehicle(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Nama / Tipe Motor</label>
+          <input id="new-vehicle-name" type="text" required placeholder="Contoh: Honda BeAT"
+            class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Odometer KM Saat Ini</label>
+          <input id="new-vehicle-km" type="text" inputmode="numeric" placeholder="Contoh: 25.000" oninput="formatRupiahInput(this)"
+            class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm font-bold tabular-nums" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('vehicle-modal')" class="px-4 py-2 text-xs font-semibold rounded-xl bg-slate-100 dark:bg-slate-800">Batal</button>
+          <button type="submit" id="save-vehicle-btn" class="px-4 py-2 text-xs font-semibold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white">Simpan Motor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODALS KEUANGAN -->
+  <div id="wallet-modal" class="fixed inset-0 z-40 hidden bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 border border-slate-200 dark:border-slate-800">
+      <h3 class="text-base font-bold mb-4">Tambah Dompet / Akun</h3>
+      <form onsubmit="saveWallet(event)" class="space-y-3">
+        <input id="wallet-name" type="text" required placeholder="Nama dompet (misal: BCA, GoPay)"
+          class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
+        <select id="wallet-type" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm">
+          <option value="bank">Rekening Bank</option>
+          <option value="ewallet">E-Wallet</option>
+          <option value="cash">Tunai</option>
+        </select>
+        <input id="wallet-initial" type="text" inputmode="numeric" placeholder="Saldo awal (Rp)" oninput="formatRupiahInput(this)"
+          class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('wallet-modal')" class="px-4 py-2 text-xs font-semibold rounded-xl bg-slate-100 dark:bg-slate-800">Batal</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-xl bg-emerald-600 text-white">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="budget-modal" class="fixed inset-0 z-40 hidden bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 border border-slate-200 dark:border-slate-800">
+      <h3 class="text-base font-bold mb-4">Atur Batas Anggaran Bulan Ini</h3>
+      <form onsubmit="saveBudget(event)" class="space-y-3">
+        <select id="budget-category" required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm"></select>
+        <input id="budget-limit" type="text" inputmode="numeric" required placeholder="Batas maksimal (Rp)" oninput="formatRupiahInput(this)"
+          class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('budget-modal')" class="px-4 py-2 text-xs font-semibold rounded-xl bg-slate-100 dark:bg-slate-800">Batal</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-xl bg-emerald-600 text-white">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="goal-modal" class="fixed inset-0 z-40 hidden bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 border border-slate-200 dark:border-slate-800">
+      <h3 class="text-base font-bold mb-4">Target Tabungan Baru</h3>
+      <form onsubmit="saveGoal(event)" class="space-y-3">
+        <input id="goal-name" type="text" required placeholder="Nama target (misal: Dana Darurat)"
+          class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
+        <input id="goal-target" type="text" inputmode="numeric" required placeholder="Target dana (Rp)" oninput="formatRupiahInput(this)"
+          class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
+        <input id="goal-current" type="text" inputmode="numeric" placeholder="Dana terkumpul saat ini (Rp)" oninput="formatRupiahInput(this)"
+          class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('goal-modal')" class="px-4 py-2 text-xs font-semibold rounded-xl bg-slate-100 dark:bg-slate-800">Batal</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-xl bg-emerald-600 text-white">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://asprncxobdzqalkxsrmo.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_tjAlZnJZopWsHi-aUbezGg_l5JER4GQ';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let currentUser = null;
+    let authMode = 'login';
+    let currentTxType = 'expense';
+    let wallets = [];
+    let categories = [];
+    let allTransactions = [];
+    let monthTransactions = [];
+    let budgets = [];
+    let goals = [];
+    let vehicles = [];
+    let selectedVehicleId = null;
+    let serviceLogs = [];
+    let categoryChartInstance = null;
+    let cashflowChartInstance = null;
+    let isManualInterval = false;
+
+    const PART_INTERVAL_RULES = [
+      { keywords: ['oli mesin', 'oli'], interval: 2500, label: 'Oli Mesin (standar 2.500 KM)' },
+      { keywords: ['oli gardan', 'gardan', 'oli transmisi'], interval: 6000, label: 'Oli Gardan (standar 6.000 KM)' },
+      { keywords: ['per cvt', 'per kampas', 'roller', 'cvt', 'rumah roller', 'slider'], interval: 10000, label: 'Komponen CVT & Per (standar 10.000 KM)' },
+      { keywords: ['v-belt', 'vbelt', 'vanbelt', 'fanbelt'], interval: 20000, label: 'V-Belt (standar 20.000 KM)' },
+      { keywords: ['kampas ganda', 'kopling'], interval: 20000, label: 'Kampas Ganda (standar 20.000 KM)' },
+      { keywords: ['kampas rem', 'discpad', 'rem depan', 'rem belakang'], interval: 10000, label: 'Kampas Rem (standar 10.000 KM)' },
+      { keywords: ['cakram', 'piringan'], interval: 35000, label: 'Piringan Cakram (standar 35.000 KM)' },
+      { keywords: ['minyak rem', 'brake fluid'], interval: 15000, label: 'Minyak Rem (standar 15.000 KM)' },
+      { keywords: ['oli shock', 'seal shock', 'shock depan'], interval: 15000, label: 'Oli Shock Depan (standar 15.000 KM)' },
+      { keywords: ['filter udara', 'saringan udara'], interval: 12000, label: 'Filter Udara (standar 12.000 KM)' },
+      { keywords: ['busi', 'spark plug'], interval: 8000, label: 'Busi (standar 8.000 KM)' },
+      { keywords: ['ban depan', 'ban belakang', 'ban'], interval: 15000, label: 'Ban Motor (standar 15.000 KM)' },
+      { keywords: ['air radiator', 'coolant'], interval: 12000, label: 'Air Radiator / Coolant (standar 12.000 KM)' },
+      { keywords: ['aki', 'accu', 'baterai'], interval: 25000, label: 'Aki Motor (standar 25.000 KM)' }
+    ];
+
+    function detectPartRecommendation(partText) {
+      const q = (partText || '').toLowerCase().trim();
+      if (!q) return null;
+      return PART_INTERVAL_RULES.find(r => r.keywords.some(k => q.includes(k))) || { interval: 4000, label: 'Perawatan Berkala (saran umum 4.000 KM)' };
+    }
+
+    function manualIntervalChanged() {
+      isManualInterval = true;
+      updateNextServiceSuggestion();
+    }
+
+    function handlePartInputSuggestion() {
+      const partName = document.getElementById('srv-part').value;
+      const rec = detectPartRecommendation(partName);
+      if (rec && !isManualInterval) {
+        document.getElementById('srv-interval').value = rec.interval.toLocaleString('id-ID');
+      }
+      updateNextServiceSuggestion();
+    }
+
+    function updateNextServiceSuggestion() {
+      const box = document.getElementById('srv-suggestion-box');
+      const mainText = document.getElementById('srv-suggestion-text');
+      const subText = document.getElementById('srv-suggestion-sub');
+      const partName = document.getElementById('srv-part').value.trim();
+      const srvKm = parseIDR(document.getElementById('srv-km').value);
+      const intervalKm = parseIDR(document.getElementById('srv-interval').value);
+
+      if (!partName || intervalKm <= 0) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      const baseKm = srvKm > 0 ? srvKm : Number(vehicles.find(v => v.id === selectedVehicleId)?.current_odometer || 0);
+      const nextKm = baseKm + intervalKm;
+      const rec = detectPartRecommendation(partName);
+
+      box.classList.remove('hidden');
+      mainText.textContent = `💡 Saran penggantian "${partName}" berikutnya: di KM ${nextKm.toLocaleString('id-ID')}`;
+      subText.textContent = `Acuan: ${rec ? rec.label : 'Interval manual'} (+${intervalKm.toLocaleString('id-ID')} KM dari KM ${baseKm.toLocaleString('id-ID')})`;
+    }
+
+    const formatIDR = (num) => 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    const parseIDR = (str) => (!str ? 0 : Number(String(str).replace(/[^\d]/g, '')) || 0);
+    const formatRupiahInput = (el) => {
+      const num = parseIDR(el.value);
+      el.value = num > 0 ? num.toLocaleString('id-ID') : '';
+    };
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = (isError ? '⚠️ ' : '✅ ') + msg;
+      el.className = `fixed top-5 right-5 z-[100] max-w-sm rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-xl border border-white/15 ${isError ? 'bg-rose-600' : 'bg-emerald-600'}`;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 4200);
+    }
+
+    function showVehicleStatus(msg) {
+      const banner = document.getElementById('vehicle-status-banner');
+      document.getElementById('vehicle-status-text').textContent = '✅ ' + msg;
+      banner.classList.remove('hidden');
+      showToast(msg, false);
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      html.classList.toggle('dark');
+      localStorage.setItem('theme', html.classList.contains('dark') ? 'dark' : 'light');
+    }
+
+    if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+    const todayISO = new Date().toISOString().split('T')[0];
+    document.getElementById('tx-date').value = todayISO;
+    document.getElementById('srv-date').value = todayISO;
+    document.getElementById('month-picker').value = todayISO.slice(0, 7);
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function switchMainTab(tab) {
+      const finBtn = document.getElementById('nav-finance');
+      const vehBtn = document.getElementById('nav-vehicle');
+      const finSec = document.getElementById('finance-section');
+      const vehSec = document.getElementById('tab-vehicle');
+      if (tab === 'finance') {
+        finBtn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-sm transition';
+        vehBtn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 transition';
+        finSec.classList.remove('hidden');
+        vehSec.classList.add('hidden');
+      } else {
+        vehBtn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-sm transition';
+        finBtn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 transition';
+        finSec.classList.add('hidden');
+        vehSec.classList.remove('hidden');
+        loadVehicleModule();
+      }
+    }
+
+    function switchAuthTab(mode) {
+      authMode = mode;
+      const loginTab = document.getElementById('tab-login');
+      const regTab = document.getElementById('tab-register');
+      const btn = document.getElementById('auth-submit-btn');
+      if (mode === 'login') {
+        loginTab.className = 'w-1/2 py-2 text-sm font-semibold rounded-lg bg-white dark:bg-slate-700 shadow-sm transition';
+        regTab.className = 'w-1/2 py-2 text-sm font-semibold rounded-lg text-slate-500 dark:text-slate-400 transition';
+        btn.textContent = 'Masuk ke Akun';
+      } else {
+        regTab.className = 'w-1/2 py-2 text-sm font-semibold rounded-lg bg-white dark:bg-slate-700 shadow-sm transition';
+        loginTab.className = 'w-1/2 py-2 text-sm font-semibold rounded-lg text-slate-500 dark:text-slate-400 transition';
+        btn.textContent = 'Buat Akun Baru';
+      }
+    }
+
+    async function handleAuth(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const { error } = authMode === 'login'
+        ? await sb.auth.signInWithPassword({ email, password })
+        : await sb.auth.signUp({ email, password });
+      if (error) return showToast(error.message, true);
+      showToast(authMode === 'login' ? 'Berhasil masuk ke akun!' : 'Pendaftaran berhasil!');
+    }
+
+    async function handleLogout() {
+      await sb.auth.signOut();
+      showToast('Anda telah keluar.');
+    }
+
+    sb.auth.onAuthStateChange((_event, session) => {
+      currentUser = session?.user || null;
+      if (currentUser) {
+        document.getElementById('auth-section').classList.add('hidden');
+        document.getElementById('app-section').classList.remove('hidden');
+        document.getElementById('user-email-label').textContent = currentUser.email;
+        refreshAllData();
+      } else {
+        document.getElementById('auth-section').classList.remove('hidden');
+        document.getElementById('app-section').classList.add('hidden');
+      }
+    });
+
+    async function refreshAllData() {
+      if (!currentUser) return;
+      const selectedMonth = document.getElementById('month-picker').value;
+      const [wRes, cRes, tRes, bRes, gRes] = await Promise.all([
+        sb.from('wallets').select('*').eq('is_archived', false).order('created_at'),
+        sb.from('categories').select('*').order('name'),
+        sb.from('transactions').select('*').order('transaction_date', { ascending: false }).order('created_at', { ascending: false }),
+        sb.from('budgets').select('*').eq('month_year', selectedMonth),
+        sb.from('savings_goals').select('*').order('created_at')
+      ]);
+
+      wallets = wRes.data || [];
+      categories = cRes.data || [];
+      allTransactions = tRes.data || [];
+      budgets = bRes.data || [];
+      goals = gRes.data || [];
+      monthTransactions = allTransactions.filter(t => t.transaction_date.startsWith(selectedMonth));
+
+      populateSelects();
+      renderSummaryAndWallets();
+      renderTransactions();
+      renderBudgets();
+      renderGoals();
+      renderCharts();
+      loadVehicleModule();
+    }
+
+    function populateSelects() {
+      const catSelect = document.getElementById('tx-category');
+      const filteredCats = categories.filter(c => c.category_type === currentTxType);
+      catSelect.innerHTML = filteredCats.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+
+      const budgetCatSelect = document.getElementById('budget-category');
+      const expCats = categories.filter(c => c.category_type === 'expense');
+      budgetCatSelect.innerHTML = expCats.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+
+      const walletSelect = document.getElementById('tx-wallet');
+      const filterWallet = document.getElementById('filter-wallet');
+      walletSelect.innerHTML = wallets.map(w => `<option value="${w.id}">${w.name}</option>`).join('');
+      filterWallet.innerHTML = '<option value="all">Semua Dompet</option>' + wallets.map(w => `<option value="${w.id}">${w.name}</option>`).join('');
+    }
+
+    function setTxType(type) {
+      currentTxType = type;
+      const expBtn = document.getElementById('type-expense-btn');
+      const incBtn = document.getElementById('type-income-btn');
+      if (type === 'expense') {
+        expBtn.className = 'py-2 rounded-lg text-xs font-bold bg-rose-600 text-white shadow-sm transition';
+        incBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition';
+      } else {
+        incBtn.className = 'py-2 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition';
+        expBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition';
+      }
+      populateSelects();
+    }
+
+    function getWalletBalance(wallet) {
+      const txSum = allTransactions
+        .filter(t => t.wallet_id === wallet.id)
+        .reduce((acc, t) => acc + (t.transaction_type === 'income' ? Number(t.amount) : -Number(t.amount)), 0);
+      return Number(wallet.initial_balance || 0) + txSum;
+    }
+
+    function renderSummaryAndWallets() {
+      const totalBal = wallets.reduce((sum, w) => sum + getWalletBalance(w), 0);
+      const income = monthTransactions.filter(t => t.transaction_type === 'income').reduce((s, t) => s + Number(t.amount), 0);
+      const expense = monthTransactions.filter(t => t.transaction_type === 'expense').reduce((s, t) => s + Number(t.amount), 0);
+
+      document.getElementById('stat-total-balance').textContent = formatIDR(totalBal);
+      document.getElementById('stat-month-income').textContent = formatIDR(income);
+      document.getElementById('stat-month-expense').textContent = formatIDR(expense);
+      document.getElementById('stat-month-net').textContent = formatIDR(income - expense);
+
+      const listEl = document.getElementById('wallets-list');
+      if (!wallets.length) {
+        listEl.innerHTML = '<p class="text-xs text-slate-400">Belum ada dompet aktif. Klik + Tambah Dompet untuk membuat dompet pertama.</p>';
+        return;
+      }
+      listEl.innerHTML = wallets.map(w => `
+        <div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3.5">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <span class="font-semibold text-slate-700 dark:text-slate-200">${w.name}</span>
+            <span class="uppercase text-[10px] px-2 py-0.5 rounded-full bg-slate-200/70 dark:bg-slate-700">${w.wallet_type}</span>
+          </div>
+          <p class="text-base font-bold mt-1.5 tabular-nums">${formatIDR(getWalletBalance(w))}</p>
+        </div>
+      `).join('');
+    }
+
+    async function saveTransaction(e) {
+      e.preventDefault();
+      const id = document.getElementById('tx-id').value;
+      const amount = parseIDR(document.getElementById('tx-amount').value);
+      const category_id = document.getElementById('tx-category').value || null;
+      const wallet_id = document.getElementById('tx-wallet').value;
+      const transaction_date = document.getElementById('tx-date').value;
+      const note = document.getElementById('tx-note').value.trim();
+
+      if (amount <= 0) return showToast('Nominal transaksi harus lebih dari 0', true);
+      if (!wallet_id) return showToast('Pilih dompet terlebih dahulu', true);
+
+      const payload = { user_id: currentUser.id, wallet_id, category_id, transaction_type: currentTxType, amount, transaction_date, note };
+      const { error } = id
+        ? await sb.from('transactions').update(payload).eq('id', id)
+        : await sb.from('transactions').insert([payload]);
+
+      if (error) return showToast(error.message, true);
+      showToast(id ? 'Transaksi berhasil diperbarui!' : 'Transaksi berhasil tersimpan!');
+      resetTxForm();
+      refreshAllData();
+    }
+
+    function editTransaction(id) {
+      const tx = allTransactions.find(t => t.id === id);
+      if (!tx) return;
+      document.getElementById('tx-id').value = tx.id;
+      setTxType(tx.transaction_type);
+      document.getElementById('tx-amount').value = Number(tx.amount).toLocaleString('id-ID');
+      if (tx.category_id) document.getElementById('tx-category').value = tx.category_id;
+      document.getElementById('tx-wallet').value = tx.wallet_id;
+      document.getElementById('tx-date').value = tx.transaction_date;
+      document.getElementById('tx-note').value = tx.note || '';
+      document.getElementById('tx-form-title').textContent = 'Edit Transaksi';
+      document.getElementById('cancel-edit-btn').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetTxForm() {
+      document.getElementById('tx-id').value = '';
+      document.getElementById('tx-amount').value = '';
+      document.getElementById('tx-note').value = '';
+      document.getElementById('tx-date').value = todayISO;
+      document.getElementById('tx-form-title').textContent = 'Catat Transaksi';
+      document.getElementById('cancel-edit-btn').classList.add('hidden');
+    }
+
+    async function deleteTransaction(id) {
+      if (!confirm('Hapus transaksi ini?')) return;
+      const { error } = await sb.from('transactions').delete().eq('id', id);
+      if (error) return showToast(error.message, true);
+      showToast('Transaksi berhasil dihapus');
+      refreshAllData();
+    }
+
+    function renderTransactions() {
+      const search = document.getElementById('filter-search').value.toLowerCase().trim();
+      const typeFilter = document.getElementById('filter-type').value;
+      const walletFilter = document.getElementById('filter-wallet').value;
+
+      const filtered = monthTransactions.filter(t => {
+        const catName = (categories.find(c => c.id === t.category_id)?.name || '').toLowerCase();
+        const noteText = (t.note || '').toLowerCase();
+        const matchSearch = !search || noteText.includes(search) || catName.includes(search);
+        const matchType = typeFilter === 'all' || t.transaction_type === typeFilter;
+        const matchWallet = walletFilter === 'all' || t.wallet_id === walletFilter;
+        return matchSearch && matchType && matchWallet;
+      });
+
+      const el = document.getElementById('transactions-list');
+      if (!filtered.length) {
+        el.innerHTML = '<p class="py-8 text-center text-xs text-slate-400">Belum ada transaksi pada periode atau filter ini.</p>';
+        return;
+      }
+
+      el.innerHTML = filtered.map(t => {
+        const cat = categories.find(c => c.id === t.category_id)?.name || 'Tanpa Kategori';
+        const wal = wallets.find(w => w.id === t.wallet_id)?.name || 'Dompet';
+        const isInc = t.transaction_type === 'income';
+        return `
+          <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-bold px-2 py-0.5 rounded-md ${isInc ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300'}">${cat}</span>
+                <span class="text-[11px] text-slate-400">${t.transaction_date} • ${wal}</span>
+              </div>
+              <p class="text-sm font-medium mt-1 truncate">${t.note || '<span class="text-slate-400 italic">Tanpa catatan</span>'}</p>
+            </div>
+            <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+              <span class="text-sm font-bold tabular-nums ${isInc ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+                ${isInc ? '+' : '-'} ${formatIDR(t.amount)}
+              </span>
+              <div class="flex items-center gap-1">
+                <button onclick="editTransaction('${t.id}')" class="px-2 py-1 text-xs rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">Edit</button>
+                <button onclick="deleteTransaction('${t.id}')" class="px-2 py-1 text-xs rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50">Hapus</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function saveWallet(e) {
+      e.preventDefault();
+      const name = document.getElementById('wallet-name').value.trim();
+      const wallet_type = document.getElementById('wallet-type').value;
+      const initial_balance = parseIDR(document.getElementById('wallet-initial').value);
+      const { error } = await sb.from('wallets').insert([{ user_id: currentUser.id, name, wallet_type, initial_balance }]);
+      if (error) return showToast(error.message, true);
+      closeModal('wallet-modal');
+      e.target.reset();
+      showToast('Dompet berhasil ditambahkan!');
+      refreshAllData();
+    }
+
+    async function saveBudget(e) {
+      e.preventDefault();
+      const category_id = document.getElementById('budget-category').value;
+      const limit_amount = parseIDR(document.getElementById('budget-limit').value);
+      const month_year = document.getElementById('month-picker').value;
+      const { error } = await sb.from('budgets').upsert([{ user_id: currentUser.id, category_id, month_year, limit_amount }], { onConflict: 'user_id,category_id,month_year' });
+      if (error) return showToast(error.message, true);
+      closeModal('budget-modal');
+      e.target.reset();
+      showToast('Anggaran berhasil tersimpan!');
+      refreshAllData();
+    }
+
+    function renderBudgets() {
+      const el = document.getElementById('budgets-list');
+      if (!budgets.length) {
+        el.innerHTML = '<p class="text-xs text-slate-400">Belum ada batas anggaran untuk bulan ini.</p>';
+        return;
+      }
+      el.innerHTML = budgets.map(b => {
+        const catName = categories.find(c => c.id === b.category_id)?.name || 'Kategori';
+        const spent = monthTransactions
+          .filter(t => t.transaction_type === 'expense' && t.category_id === b.category_id)
+          .reduce((s, t) => s + Number(t.amount), 0);
+        const pct = b.limit_amount > 0 ? Math.min(100, Math.round((spent / Number(b.limit_amount)) * 100)) : 0;
+        const over = spent > Number(b.limit_amount);
+        return `
+          <div>
+            <div class="flex justify-between text-xs mb-1 gap-2">
+              <span class="font-semibold truncate">${catName}</span>
+              <span class="tabular-nums shrink-0 ${over ? 'text-rose-600 font-bold' : 'text-slate-500'}">${formatIDR(spent)} / ${formatIDR(b.limit_amount)} (${pct}%)</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div class="h-full ${over ? 'bg-rose-600' : 'bg-emerald-500'}" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function saveGoal(e) {
+      e.preventDefault();
+      const name = document.getElementById('goal-name').value.trim();
+      const target_amount = parseIDR(document.getElementById('goal-target').value);
+      const current_amount = parseIDR(document.getElementById('goal-current').value);
+      if (target_amount <= 0) return showToast('Target dana harus lebih dari 0', true);
+      const { error } = await sb.from('savings_goals').insert([{ user_id: currentUser.id, name, target_amount, current_amount }]);
+      if (error) return showToast(error.message, true);
+      closeModal('goal-modal');
+      e.target.reset();
+      showToast('Target tabungan berhasil dibuat!');
+      refreshAllData();
+    }
+
+    async function topUpGoal(goalId, currentVal, targetVal) {
+      const addVal = parseIDR(prompt('Tambah nominal tabungan (Rp):'));
+      if (!addVal || addVal <= 0) return;
+      const nextVal = Math.min(Number(targetVal), Number(currentVal) + addVal);
+      const { error } = await sb.from('savings_goals').update({ current_amount: nextVal }).eq('id', goalId);
+      if (error) return showToast(error.message, true);
+      showToast('Saldo target tabungan berhasil diperbarui!');
+      refreshAllData();
+    }
+
+    function renderGoals() {
+      const el = document.getElementById('goals-list');
+      if (!goals.length) {
+        el.innerHTML = '<p class="text-xs text-slate-400">Belum ada target tabungan.</p>';
+        return;
+      }
+      el.innerHTML = goals.map(g => {
+        const pct = g.target_amount > 0 ? Math.min(100, Math.round((Number(g.current_amount) / Number(g.target_amount)) * 100)) : 0;
+        return `
+          <div class="p-3 rounded-xl border border-slate-200/70 dark:border-slate-800">
+            <div class="flex items-center justify-between gap-2 text-xs mb-1.5">
+              <span class="font-bold truncate">${g.name}</span>
+              <button onclick="topUpGoal('${g.id}', ${g.current_amount}, ${g.target_amount})" class="text-emerald-600 dark:text-emerald-400 font-semibold hover:underline shrink-0">+ Nabung</button>
+            </div>
+            <div class="flex justify-between text-[11px] text-slate-500 tabular-nums mb-1.5">
+              <span>${formatIDR(g.current_amount)} terkumpul</span>
+              <span>Target ${formatIDR(g.target_amount)} (${pct}%)</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div class="h-full bg-blue-600" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCharts() {
+      const expByCat = {};
+      monthTransactions.filter(t => t.transaction_type === 'expense').forEach(t => {
+        const name = categories.find(c => c.id === t.category_id)?.name || 'Lainnya';
+        expByCat[name] = (expByCat[name] || 0) + Number(t.amount);
+      });
+
+      const catLabels = Object.keys(expByCat);
+      const catValues = Object.values(expByCat);
+      const catCtx = document.getElementById('expenseCategoryChart').getContext('2d');
+      if (categoryChartInstance) categoryChartInstance.destroy();
+      categoryChartInstance = new Chart(catCtx, {
+        type: 'doughnut',
+        data: {
+          labels: catLabels.length ? catLabels : ['Belum ada data'],
+          datasets: [{
+            data: catValues.length ? catValues : [1],
+            backgroundColor: catValues.length ? ['#10b981', '#f43f5e', '#3b82f6', '#f59e0b', '#8b5cf6', '#06b6d4'] : ['#cbd5e1']
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } } }
+      });
+
+      const income = monthTransactions.filter(t => t.transaction_type === 'income').reduce((s, t) => s + Number(t.amount), 0);
+      const expense = monthTransactions.filter(t => t.transaction_type === 'expense').reduce((s, t) => s + Number(t.amount), 0);
+      const barCtx = document.getElementById('cashflowBarChart').getContext('2d');
+      if (cashflowChartInstance) cashflowChartInstance.destroy();
+      cashflowChartInstance = new Chart(barCtx, {
+        type: 'bar',
+        data: {
+          labels: ['Pemasukan', 'Pengeluaran'],
+          datasets: [{ label: 'Nominal (Rp)', data: [income, expense], backgroundColor: ['#10b981', '#f43f5e'], borderRadius: 8 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+      });
+    }
+
+    function exportCSV() {
+      if (!monthTransactions.length) return showToast('Tidak ada transaksi untuk di-export', true);
+      const rows = [['Tanggal', 'Jenis', 'Kategori', 'Dompet', 'Nominal', 'Catatan']];
+      monthTransactions.forEach(t => {
+        const cat = categories.find(c => c.id === t.category_id)?.name || '';
+        const wal = wallets.find(w => w.id === t.wallet_id)?.name || '';
+        rows.push([t.transaction_date, t.transaction_type, cat, wal, t.amount, `"${(t.note || '').replace(/"/g, '""')}"`]);
+      });
+      const csv = rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `dompetku-${document.getElementById('month-picker').value}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function loadVehicleModule() {
+      if (!currentUser) return;
+      const { data, error } = await sb.from('vehicles').select('*').order('created_at');
+      if (error) {
+        showToast('Gagal memuat daftar motor: ' + error.message, true);
+        return;
+      }
+      vehicles = data || [];
+      const sel = document.getElementById('vehicle-select');
+      if (!vehicles.length) {
+        selectedVehicleId = null;
+        sel.innerHTML = '<option value="">Belum ada motor</option>';
+        document.getElementById('veh-name-display').value = '';
+        document.getElementById('veh-current-km').value = '';
+        document.getElementById('service-logs-list').innerHTML = '<p class="py-6 text-center text-xs text-slate-400">Klik tombol hijau <b>+ Motor Baru</b> di atas untuk menambahkan motor pertama Anda.</p>';
+        return;
+      }
+      if (!selectedVehicleId || !vehicles.some(v => v.id === selectedVehicleId)) {
+        selectedVehicleId = vehicles[0].id;
+      }
+      sel.innerHTML = vehicles.map(v => `<option value="${v.id}" ${v.id === selectedVehicleId ? 'selected' : ''}>${v.vehicle_name}</option>`).join('');
+      onSelectVehicle();
+    }
+
+    function onSelectVehicle() {
+      selectedVehicleId = document.getElementById('vehicle-select').value;
+      const v = vehicles.find(item => item.id === selectedVehicleId);
+      if (!v) return;
+      document.getElementById('veh-name-display').value = v.vehicle_name;
+      document.getElementById('veh-current-km').value = Number(v.current_odometer || 0).toLocaleString('id-ID');
+      if (!document.getElementById('srv-km').value) {
+        document.getElementById('srv-km').value = Number(v.current_odometer || 0).toLocaleString('id-ID');
+      }
+      loadServiceLogs();
+      loadVehicleSpecs();
+    }
+
+    async function saveNewVehicle(e) {
+      e.preventDefault();
+      if (!currentUser) return showToast('Sesi login tidak ditemukan, silakan masuk ulang.', true);
+      const btn = document.getElementById('save-vehicle-btn');
+      const vehicle_name = document.getElementById('new-vehicle-name').value.trim();
+      const current_odometer = parseIDR(document.getElementById('new-vehicle-km').value);
+
+      if (!vehicle_name) return showToast('Nama motor wajib diisi.', true);
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      const { data, error } = await sb
+        .from('vehicles')
+        .insert([{ user_id: currentUser.id, vehicle_name, current_odometer }])
+        .select()
+        .single();
+
+      btn.disabled = false;
+      btn.textContent = 'Simpan Motor';
+
+      if (error) {
+        showToast('Gagal menyimpan motor: ' + error.message, true);
+        return;
+      }
+
+      selectedVehicleId = data.id;
+      closeModal('vehicle-modal');
+      e.target.reset();
+      showVehicleStatus(`Berhasil tersimpan! Motor "${data.vehicle_name}" (${Number(data.current_odometer).toLocaleString('id-ID')} KM) sudah aktif.`);
+      await loadVehicleModule();
+    }
+
+    async function updateCurrentOdometer(e) {
+      e.preventDefault();
+      if (!selectedVehicleId) return showToast('Tambahkan motor terlebih dahulu lewat tombol + Motor Baru.', true);
+      const current_odometer = parseIDR(document.getElementById('veh-current-km').value);
+      const { error } = await sb.from('vehicles').update({ current_odometer }).eq('id', selectedVehicleId);
+      if (error) return showToast('Gagal memperbarui KM: ' + error.message, true);
+      showVehicleStatus(`Berhasil tersimpan! Odometer terkini diperbarui ke ${current_odometer.toLocaleString('id-ID')} KM.`);
+      await loadVehicleModule();
+    }
+
+    async function saveServiceLog(e) {
+      e.preventDefault();
+      if (!selectedVehicleId) return showToast('Tambahkan motor terlebih dahulu lewat tombol + Motor Baru.', true);
+      const service_date = document.getElementById('srv-date').value;
+      const odometer_at_service = parseIDR(document.getElementById('srv-km').value);
+      const part_name = document.getElementById('srv-part').value.trim();
+      const part_spec = document.getElementById('srv-spec').value.trim();
+      let intervalVal = parseIDR(document.getElementById('srv-interval').value);
+      if (intervalVal <= 0) {
+        const autoRec = detectPartRecommendation(part_name);
+        intervalVal = autoRec ? autoRec.interval : 0;
+      }
+      const cost_amount = parseIDR(document.getElementById('srv-cost').value);
+      const note = document.getElementById('srv-note').value.trim();
+      const syncExpense = document.getElementById('srv-sync-expense').checked;
+      const next_due_km = intervalVal > 0 ? odometer_at_service + intervalVal : null;
+
+      const { error } = await sb.from('service_logs').insert([{
+        user_id: currentUser.id, vehicle_id: selectedVehicleId, service_date, odometer_at_service,
+        part_name, part_spec, recommended_interval_km: intervalVal || null, next_due_km, cost_amount, note
+      }]);
+      if (error) return showToast('Gagal menyimpan servis: ' + error.message, true);
+
+      const curVeh = vehicles.find(v => v.id === selectedVehicleId);
+      if (curVeh && odometer_at_service > Number(curVeh.current_odometer || 0)) {
+        await sb.from('vehicles').update({ current_odometer: odometer_at_service }).eq('id', selectedVehicleId);
+      }
+
+      if (syncExpense && cost_amount > 0 && wallets.length) {
+        const srvCat = categories.find(c => c.category_type === 'expense' && c.name.toLowerCase().includes('servis')) || categories.find(c => c.category_type === 'expense');
+        await sb.from('transactions').insert([{
+          user_id: currentUser.id, wallet_id: wallets[0].id, category_id: srvCat?.id || null,
+          transaction_type: 'expense', amount: cost_amount, transaction_date: service_date,
+          note: `Servis ${curVeh?.vehicle_name || ''}: ${part_name} (${odometer_at_service.toLocaleString('id-ID')} KM)`
+        }]);
+      }
+
+      e.target.reset();
+      isManualInterval = false;
+      document.getElementById('srv-date').value = todayISO;
+      document.getElementById('srv-sync-expense').checked = true;
+      document.getElementById('srv-suggestion-box').classList.add('hidden');
+
+      const nextAdvice = next_due_km
+        ? ` Saran penggantian ${part_name} berikutnya di KM ${next_due_km.toLocaleString('id-ID')} (+${intervalVal.toLocaleString('id-ID')} KM).`
+        : '';
+      showVehicleStatus(`Berhasil tersimpan! "${part_name}" dicatat pada KM ${odometer_at_service.toLocaleString('id-ID')}.${nextAdvice}`);
+      refreshAllData();
+    }
+
+    async function loadServiceLogs() {
+      if (!selectedVehicleId) return;
+      const { data } = await sb.from('service_logs').select('*').eq('vehicle_id', selectedVehicleId).order('service_date', { ascending: false }).order('created_at', { ascending: false });
+      serviceLogs = data || [];
+      const curVeh = vehicles.find(v => v.id === selectedVehicleId);
+      const curKm = Number(curVeh?.current_odometer || 0);
+      const el = document.getElementById('service-logs-list');
+
+      if (!serviceLogs.length) {
+        el.innerHTML = '<p class="py-6 text-center text-xs text-slate-400">Belum ada riwayat servis untuk motor ini.</p>';
+        return;
+      }
+
+      el.innerHTML = serviceLogs.map(log => {
+        let badge = '<span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">Tanpa jadwal KM</span>';
+        let adviceLine = '';
+        if (log.next_due_km) {
+          const sisaKm = Number(log.next_due_km) - curKm;
+          const targetFmt = Number(log.next_due_km).toLocaleString('id-ID');
+          if (sisaKm <= 0) {
+            badge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300">Waktunya Ganti! Lewat ${Math.abs(sisaKm).toLocaleString('id-ID')} KM</span>`;
+            adviceLine = `<p class="text-[11px] font-semibold text-rose-600 dark:text-rose-400 mt-1">💡 Saran ganti berikutnya: KM ${targetFmt} (sudah terlewati, segera jadwalkan penggantian)</p>`;
+          } else if (sisaKm <= 500) {
+            badge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">Mendekati Jadwal • Sisa ${sisaKm.toLocaleString('id-ID')} KM</span>`;
+            adviceLine = `<p class="text-[11px] font-semibold text-amber-700 dark:text-amber-300 mt-1">💡 Saran ganti berikutnya: di KM ${targetFmt} (tersisa ${sisaKm.toLocaleString('id-ID')} KM lagi)</p>`;
+          } else {
+            badge = `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">Sisa ${sisaKm.toLocaleString('id-ID')} KM</span>`;
+            adviceLine = `<p class="text-[11px] font-semibold text-blue-600 dark:text-blue-400 mt-1">💡 Saran ganti berikutnya: di KM ${targetFmt} (tersisa ${sisaKm.toLocaleString('id-ID')} KM lagi)</p>`;
+          }
+        }
+        return `
+          <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-sm font-bold">${log.part_name}</span>
+                ${badge}
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                ${log.service_date} • Diganti pada KM ${Number(log.odometer_at_service).toLocaleString('id-ID')}
+                ${log.part_spec ? ` • Spec: ${log.part_spec}` : ''}
+                ${log.note ? ` • ${log.note}` : ''}
+              </p>
+              ${adviceLine}
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-xs font-bold tabular-nums">${formatIDR(log.cost_amount)}</span>
+              <button onclick="deleteServiceLog('${log.id}')" class="px-2 py-1 text-xs rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50">Hapus</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function deleteServiceLog(id) {
+      if (!confirm('Hapus catatan servis ini?')) return;
+      const { error } = await sb.from('service_logs').delete().eq('id', id);
+      if (error) return showToast(error.message, true);
+      showToast('Catatan servis berhasil dihapus');
+      loadServiceLogs();
+    }
+
+    async function loadVehicleSpecs() {
+      const fields = [
+        'spec-roller', 'spec-cvt-spring', 'spec-clutch-spring', 'spec-clutch-shoe',
+        'spec-tire-brand', 'spec-front-tire', 'spec-rear-tire', 'spec-tire-psi',
+        'spec-shock-front', 'spec-shock-rear', 'spec-disc-size', 'spec-brake-pad',
+        'spec-caliper', 'spec-master', 'spec-hose', 'spec-engine-oil', 'spec-gear-oil',
+        'spec-headlight', 'spec-turn', 'spec-stop'
+      ];
+      fields.forEach(id => { document.getElementById(id).value = ''; });
+      if (!selectedVehicleId) return;
+      const { data } = await sb.from('vehicle_specs').select('*').eq('vehicle_id', selectedVehicleId).maybeSingle();
+      if (!data) return;
+      document.getElementById('spec-roller').value = data.roller_size || '';
+      document.getElementById('spec-cvt-spring').value = data.cvt_spring_spec || '';
+      document.getElementById('spec-clutch-spring').value = data.clutch_spring_spec || '';
+      document.getElementById('spec-clutch-shoe').value = data.clutch_shoe_spec || '';
+      document.getElementById('spec-tire-brand').value = data.tire_brand || '';
+      document.getElementById('spec-front-tire').value = data.front_tire_size || '';
+      document.getElementById('spec-rear-tire').value = data.rear_tire_size || '';
+      document.getElementById('spec-tire-psi').value = data.front_tire_psi || '';
+      document.getElementById('spec-shock-front').value = data.front_shock_oil_ml || '';
+      document.getElementById('spec-shock-rear').value = data.rear_shock_oil_ml || '';
+      document.getElementById('spec-disc-size').value = data.disc_brake_size || '';
+      document.getElementById('spec-brake-pad').value = data.brake_pad_spec || '';
+      document.getElementById('spec-caliper').value = data.brake_caliper_spec || '';
+      document.getElementById('spec-master').value = data.master_cylinder_spec || '';
+      document.getElementById('spec-hose').value = data.brake_hose_spec || '';
+      document.getElementById('spec-engine-oil').value = data.engine_oil_spec || '';
+      document.getElementById('spec-gear-oil').value = data.gear_oil_spec || '';
+      document.getElementById('spec-headlight').value = data.headlight_spec || '';
+      document.getElementById('spec-turn').value = data.turn_signal_spec || '';
+      document.getElementById('spec-stop').value = data.stop_lamp_spec || '';
+    }
+
+    async function saveVehicleSpecs() {
+      if (!selectedVehicleId) return showToast('Tambahkan motor terlebih dahulu lewat tombol + Motor Baru.', true);
+      const payload = {
+        user_id: currentUser.id,
+        vehicle_id: selectedVehicleId,
+        roller_size: document.getElementById('spec-roller').value.trim(),
+        cvt_spring_spec: document.getElementById('spec-cvt-spring').value.trim(),
+        clutch_spring_spec: document.getElementById('spec-clutch-spring').value.trim(),
+        clutch_shoe_spec: document.getElementById('spec-clutch-shoe').value.trim(),
+        tire_brand: document.getElementById('spec-tire-brand').value.trim(),
+        front_tire_size: document.getElementById('spec-front-tire').value.trim(),
+        rear_tire_size: document.getElementById('spec-rear-tire').value.trim(),
+        front_tire_psi: document.getElementById('spec-tire-psi').value.trim(),
+        front_shock_oil_ml: document.getElementById('spec-shock-front').value.trim(),
+        rear_shock_oil_ml: document.getElementById('spec-shock-rear').value.trim(),
+        disc_brake_size: document.getElementById('spec-disc-size').value.trim(),
+        brake_pad_spec: document.getElementById('spec-brake-pad').value.trim(),
+        brake_caliper_spec: document.getElementById('spec-caliper').value.trim(),
+        master_cylinder_spec: document.getElementById('spec-master').value.trim(),
+        brake_hose_spec: document.getElementById('spec-hose').value.trim(),
+        engine_oil_spec: document.getElementById('spec-engine-oil').value.trim(),
+        gear_oil_spec: document.getElementById('spec-gear-oil').value.trim(),
+        headlight_spec: document.getElementById('spec-headlight').value.trim(),
+        turn_signal_spec: document.getElementById('spec-turn').value.trim(),
+        stop_lamp_spec: document.getElementById('spec-stop').value.trim(),
+        updated_at: new Date().toISOString()
+      };
+      const { error } = await sb.from('vehicle_specs').upsert([payload], { onConflict: 'vehicle_id' });
+      if (error) return showToast('Gagal menyimpan spesifikasi: ' + error.message, true);
+      showVehicleStatus('Berhasil tersimpan! Seluruh detail spesifikasi teknis motor telah diperbarui.');
+    }
+  </script>
+</body>
+</html>
