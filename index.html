@@ -255,7 +255,7 @@
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <h2 class="text-base font-bold">Profil Kendaraan & Odometer Terkini</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Perbarui posisi KM untuk mengecek jatuh tempo penggantian part</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Perbarui posisi KM untuk mengecek jatuh tempo penggantian & treatment part</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <select id="vehicle-select" onchange="onSelectVehicle()"
@@ -285,7 +285,7 @@
         <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/70 dark:border-slate-800 shadow-sm">
             <h3 class="text-base font-bold mb-1">Catat Servis & Part Diganti</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Saran KM penggantian berikutnya dihitung otomatis dari jenis sparepart</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Menampilkan saran KM ganti berikutnya & jadwal treatment perawatan part</p>
             <form onsubmit="saveServiceLog(event)" class="space-y-3">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -316,10 +316,11 @@
                 </div>
               </div>
 
-              <!-- KOTAK SARAN PENGGANTIAN BERIKUTNYA OTOMATIS -->
-              <div id="srv-suggestion-box" class="hidden rounded-xl border border-blue-200 dark:border-blue-800/70 bg-blue-50/80 dark:bg-blue-950/40 px-3.5 py-2.5 text-xs text-blue-800 dark:text-blue-200">
+              <!-- KOTAK SARAN PENGGANTIAN BERIKUTNYA & TREATMENT OTOMATIS -->
+              <div id="srv-suggestion-box" class="hidden rounded-xl border border-blue-200 dark:border-blue-800/70 bg-blue-50/80 dark:bg-blue-950/40 px-3.5 py-2.5 text-xs text-blue-800 dark:text-blue-200 space-y-1">
                 <p id="srv-suggestion-text" class="font-semibold"></p>
-                <p id="srv-suggestion-sub" class="text-[11px] text-blue-600 dark:text-blue-300 mt-0.5"></p>
+                <p id="srv-treatment-text" class="text-[11px] font-medium text-emerald-700 dark:text-emerald-300"></p>
+                <p id="srv-suggestion-sub" class="text-[11px] text-blue-600 dark:text-blue-300"></p>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -346,7 +347,7 @@
 
           <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/70 dark:border-slate-800 shadow-sm">
             <h3 class="text-base font-bold mb-1">Riwayat Servis & Jadwal Ganti Berikutnya</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Menampilkan saran target KM penggantian berikutnya & sisa KM dari odometer terkini</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Menampilkan saran target KM penggantian berikutnya, kapan bisa treatment, & sisa KM</p>
             <div id="service-logs-list" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
           </div>
         </section>
@@ -390,7 +391,7 @@
             </div>
           </div>
 
-          <!-- Grup 2: Ban & Kaki-Kaki -->
+          <!-- Grup 2: Ban & Suspensi -->
           <div>
             <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-2.5">2. Ban & Suspensi</h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 text-xs">
@@ -596,26 +597,120 @@
     let isManualInterval = false;
 
     const PART_INTERVAL_RULES = [
-      { keywords: ['oli mesin', 'oli'], interval: 2500, label: 'Oli Mesin (standar 2.500 KM)' },
-      { keywords: ['oli gardan', 'gardan', 'oli transmisi'], interval: 6000, label: 'Oli Gardan (standar 6.000 KM)' },
-      { keywords: ['per cvt', 'per kampas', 'roller', 'cvt', 'rumah roller', 'slider'], interval: 10000, label: 'Komponen CVT & Per (standar 10.000 KM)' },
-      { keywords: ['v-belt', 'vbelt', 'vanbelt', 'fanbelt'], interval: 20000, label: 'V-Belt (standar 20.000 KM)' },
-      { keywords: ['kampas ganda', 'kopling'], interval: 20000, label: 'Kampas Ganda (standar 20.000 KM)' },
-      { keywords: ['kampas rem', 'discpad', 'rem depan', 'rem belakang'], interval: 10000, label: 'Kampas Rem (standar 10.000 KM)' },
-      { keywords: ['cakram', 'piringan'], interval: 35000, label: 'Piringan Cakram (standar 35.000 KM)' },
-      { keywords: ['minyak rem', 'brake fluid'], interval: 15000, label: 'Minyak Rem (standar 15.000 KM)' },
-      { keywords: ['oli shock', 'seal shock', 'shock depan'], interval: 15000, label: 'Oli Shock Depan (standar 15.000 KM)' },
-      { keywords: ['filter udara', 'saringan udara'], interval: 12000, label: 'Filter Udara (standar 12.000 KM)' },
-      { keywords: ['busi', 'spark plug'], interval: 8000, label: 'Busi (standar 8.000 KM)' },
-      { keywords: ['ban depan', 'ban belakang', 'ban'], interval: 15000, label: 'Ban Motor (standar 15.000 KM)' },
-      { keywords: ['air radiator', 'coolant'], interval: 12000, label: 'Air Radiator / Coolant (standar 12.000 KM)' },
-      { keywords: ['aki', 'accu', 'baterai'], interval: 25000, label: 'Aki Motor (standar 25.000 KM)' }
+      {
+        keywords: ['oli mesin', 'oli'],
+        interval: 2500,
+        label: 'Oli Mesin (standar 2.500 KM)',
+        treatmentOffsetKm: 1250,
+        treatmentDesc: 'Cek level & kondisi kekentalan oli + bersihkan saringan/area baut tap'
+      },
+      {
+        keywords: ['oli gardan', 'gardan', 'oli transmisi'],
+        interval: 6000,
+        label: 'Oli Gardan (standar 6.000 KM)',
+        treatmentOffsetKm: 3000,
+        treatmentDesc: 'Cek tidak ada rembesan seal gardan & selang hawa CVT'
+      },
+      {
+        keywords: ['per cvt', 'per kampas', 'roller', 'cvt', 'rumah roller', 'slider'],
+        interval: 10000,
+        label: 'Komponen CVT & Per (standar 10.000 KM)',
+        treatmentOffsetKm: 500,
+        treatmentDesc: 'Inreyen/penyesuaian awal ±500 KM, lalu bersihkan debu CVT & cek keausan roller/per tiap ±3.000 KM'
+      },
+      {
+        keywords: ['v-belt', 'vbelt', 'vanbelt', 'fanbelt'],
+        interval: 20000,
+        label: 'V-Belt (standar 20.000 KM)',
+        treatmentOffsetKm: 5000,
+        treatmentDesc: 'Buka cover CVT untuk cek retak rambut/keretakan v-belt & bersihkan debu'
+      },
+      {
+        keywords: ['kampas ganda', 'kopling'],
+        interval: 20000,
+        label: 'Kampas Ganda (standar 20.000 KM)',
+        treatmentOffsetKm: 500,
+        treatmentDesc: 'Penyesuaian awal ±500 KM agar mangkuk tidak gredek, lalu bersihkan debu kampas tiap ±3.500 KM'
+      },
+      {
+        keywords: ['kampas rem', 'discpad', 'rem depan', 'rem belakang'],
+        interval: 10000,
+        label: 'Kampas Rem (standar 10.000 KM)',
+        treatmentOffsetKm: 400,
+        treatmentDesc: 'Penyesuaian awal ±400 KM, lalu bersihkan debu kampas & cek gerak piston kaliper tiap ±3.000 KM'
+      },
+      {
+        keywords: ['cakram', 'piringan'],
+        interval: 35000,
+        label: 'Piringan Cakram (standar 35.000 KM)',
+        treatmentOffsetKm: 500,
+        treatmentDesc: 'Cek keausan & kerataan permukaan cakram setelah ±500 KM pakai kampas baru'
+      },
+      {
+        keywords: ['master rem', 'selang rem', 'kaliper', 'minyak rem', 'brake fluid'],
+        interval: 15000,
+        label: 'Sistem Pengereman & Minyak Rem (standar 15.000 KM)',
+        treatmentOffsetKm: 500,
+        treatmentDesc: 'Cek kebocoran sambungan/selang, kepadatan tuas rem, & bleeding udara setelah ±500 KM'
+      },
+      {
+        keywords: ['oli shock', 'seal shock', 'shock depan'],
+        interval: 15000,
+        label: 'Oli Shock Depan (standar 15.000 KM)',
+        treatmentOffsetKm: 500,
+        treatmentDesc: 'Cek redaman & pastikan tidak ada rembesan seal shock setelah ±500 KM'
+      },
+      {
+        keywords: ['filter udara', 'saringan udara'],
+        interval: 12000,
+        label: 'Filter Udara (standar 12.000 KM)',
+        treatmentOffsetKm: 4000,
+        treatmentDesc: 'Semprot/bersihkan box & elemen filter udara dari debu jalanan'
+      },
+      {
+        keywords: ['busi', 'spark plug'],
+        interval: 8000,
+        label: 'Busi (standar 8.000 KM)',
+        treatmentOffsetKm: 4000,
+        treatmentDesc: 'Cek warna elektroda & celah busi untuk memastikan pembakaran optimal'
+      },
+      {
+        keywords: ['ban depan', 'ban belakang', 'ban'],
+        interval: 15000,
+        label: 'Ban Motor (standar 15.000 KM)',
+        treatmentOffsetKm: 500,
+        treatmentDesc: 'Cek tekanan angin (PSI) & balancing/kedudukan ban setelah ±500 KM, lalu cek PSI rutin tiap minggu'
+      }
     ];
 
     function detectPartRecommendation(partText) {
       const q = (partText || '').toLowerCase().trim();
       if (!q) return null;
-      return PART_INTERVAL_RULES.find(r => r.keywords.some(k => q.includes(k))) || { interval: 4000, label: 'Perawatan Berkala (saran umum 4.000 KM)' };
+      return PART_INTERVAL_RULES.find(r => r.keywords.some(k => q.includes(k))) || {
+        interval: 4000,
+        label: 'Perawatan Berkala (saran umum 4.000 KM)',
+        treatmentOffsetKm: 1000,
+        treatmentDesc: 'Cek kondisi pemasangan & performa part secara berkala'
+      };
+    }
+
+    function buildTreatmentInfo(partName, baseKm, intervalKm) {
+      const rec = detectPartRecommendation(partName) || {
+        interval: intervalKm || 4000,
+        label: 'Perawatan Berkala',
+        treatmentOffsetKm: 1000,
+        treatmentDesc: 'Cek kondisi pemasangan & performa part secara berkala'
+      };
+      const offsetKm = Math.min(rec.treatmentOffsetKm || 1000, Math.max(250, Math.floor((intervalKm || 4000) / 2)));
+      const treatmentKm = Number(baseKm || 0) + offsetKm;
+      const nextKm = Number(baseKm || 0) + Number(intervalKm || rec.interval);
+      return {
+        rec,
+        treatmentKm,
+        offsetKm,
+        nextKm,
+        treatmentSummary: `Treatment di KM ${treatmentKm.toLocaleString('id-ID')} (+${offsetKm.toLocaleString('id-ID')} KM): ${rec.treatmentDesc}`
+      };
     }
 
     function manualIntervalChanged() {
@@ -635,6 +730,7 @@
     function updateNextServiceSuggestion() {
       const box = document.getElementById('srv-suggestion-box');
       const mainText = document.getElementById('srv-suggestion-text');
+      const treatText = document.getElementById('srv-treatment-text');
       const subText = document.getElementById('srv-suggestion-sub');
       const partName = document.getElementById('srv-part').value.trim();
       const srvKm = parseIDR(document.getElementById('srv-km').value);
@@ -646,12 +742,12 @@
       }
 
       const baseKm = srvKm > 0 ? srvKm : Number(vehicles.find(v => v.id === selectedVehicleId)?.current_odometer || 0);
-      const nextKm = baseKm + intervalKm;
-      const rec = detectPartRecommendation(partName);
+      const info = buildTreatmentInfo(partName, baseKm, intervalKm);
 
       box.classList.remove('hidden');
-      mainText.textContent = `💡 Saran penggantian "${partName}" berikutnya: di KM ${nextKm.toLocaleString('id-ID')}`;
-      subText.textContent = `Acuan: ${rec ? rec.label : 'Interval manual'} (+${intervalKm.toLocaleString('id-ID')} KM dari KM ${baseKm.toLocaleString('id-ID')})`;
+      mainText.textContent = `💡 Saran ganti "${partName}" berikutnya: di KM ${info.nextKm.toLocaleString('id-ID')}`;
+      treatText.textContent = `🛠️ ${info.treatmentSummary}`;
+      subText.textContent = `Acuan: ${info.rec.label} (+${intervalKm.toLocaleString('id-ID')} KM dari KM ${baseKm.toLocaleString('id-ID')})`;
     }
 
     const formatIDR = (num) => 'Rp ' + Number(num || 0).toLocaleString('id-ID');
@@ -667,7 +763,7 @@
       el.className = `fixed top-5 right-5 z-[100] max-w-sm rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-xl border border-white/15 ${isError ? 'bg-rose-600' : 'bg-emerald-600'}`;
       el.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 4200);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 4500);
     }
 
     function showVehicleStatus(msg) {
@@ -1221,6 +1317,7 @@
         }]);
       }
 
+      const info = buildTreatmentInfo(part_name, odometer_at_service, intervalVal || 4000);
       e.target.reset();
       isManualInterval = false;
       document.getElementById('srv-date').value = todayISO;
@@ -1228,8 +1325,8 @@
       document.getElementById('srv-suggestion-box').classList.add('hidden');
 
       const nextAdvice = next_due_km
-        ? ` Saran penggantian ${part_name} berikutnya di KM ${next_due_km.toLocaleString('id-ID')} (+${intervalVal.toLocaleString('id-ID')} KM).`
-        : '';
+        ? ` Saran ganti berikutnya di KM ${next_due_km.toLocaleString('id-ID')} (+${intervalVal.toLocaleString('id-ID')} KM). ${info.treatmentSummary}.`
+        : ` ${info.treatmentSummary}.`;
       showVehicleStatus(`Berhasil tersimpan! "${part_name}" dicatat pada KM ${odometer_at_service.toLocaleString('id-ID')}.${nextAdvice}`);
       refreshAllData();
     }
@@ -1248,6 +1345,7 @@
       }
 
       el.innerHTML = serviceLogs.map(log => {
+        const info = buildTreatmentInfo(log.part_name, log.odometer_at_service, log.recommended_interval_km || 4000);
         let badge = '<span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">Tanpa jadwal KM</span>';
         let adviceLine = '';
         if (log.next_due_km) {
@@ -1264,6 +1362,7 @@
             adviceLine = `<p class="text-[11px] font-semibold text-blue-600 dark:text-blue-400 mt-1">💡 Saran ganti berikutnya: di KM ${targetFmt} (tersisa ${sisaKm.toLocaleString('id-ID')} KM lagi)</p>`;
           }
         }
+        const treatmentLine = `<p class="text-[11px] font-medium text-emerald-700 dark:text-emerald-300 mt-0.5">🛠️ Jadwal treatment: ${info.treatmentSummary}</p>`;
         return `
           <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
@@ -1277,6 +1376,7 @@
                 ${log.note ? ` • ${log.note}` : ''}
               </p>
               ${adviceLine}
+              ${treatmentLine}
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <span class="text-xs font-bold tabular-nums">${formatIDR(log.cost_amount)}</span>
