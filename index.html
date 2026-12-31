@@ -136,6 +136,32 @@
           </div>
         </section>
 
+        <!-- RINGKASAN CICILAN & KARTU KREDIT (BATAS 30% PEMASUKAN) -->
+        <section id="debt-summary-card" class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/70 dark:border-slate-800 shadow-sm transition-colors">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 class="text-sm font-bold">Ringkasan Cicilan & Kartu Kredit</h2>
+                <span id="debt-alert-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">Aman (&le; 30%)</span>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Paylater HP, Cicilan Bank Jago, CC BRI, CC Tokopedia Card, & CC Yup (bulan terpilih)</p>
+            </div>
+            <div class="flex items-center gap-3 sm:text-right">
+              <label class="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                <span>Batas (%)</span>
+                <input id="debt-warn-threshold" type="number" min="5" max="100" value="30" onchange="saveDebtThreshold()"
+                  class="w-14 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-1 text-xs font-bold tabular-nums text-center" />
+              </label>
+              <div>
+                <p id="stat-debt-total" class="text-lg sm:text-xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">Rp 0</p>
+                <p id="stat-debt-ratio" class="text-[11px] text-slate-400">0% dari pengeluaran &bull; belum ada pemasukan</p>
+              </div>
+            </div>
+          </div>
+          <p id="debt-alert-message" class="hidden mb-3 rounded-xl px-3.5 py-2 text-xs font-semibold"></p>
+          <div id="debt-breakdown-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs"></div>
+        </section>
+
         <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/70 dark:border-slate-800 shadow-sm">
           <div class="flex items-center justify-between gap-2 mb-3">
             <h2 class="text-sm font-bold">Saldo Per Dompet / Rekening</h2>
@@ -295,7 +321,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h3 class="text-base font-bold">Status Kesehatan Part (Berdasarkan Odometer)</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Hijau: masih bagus (&gt;500 KM) • Kuning: mendekati ganti (1–500 KM) • Merah: harus diganti (&le;0 KM)</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Hijau: masih bagus (&gt;500 KM) &bull; Kuning: mendekati ganti (1–500 KM) &bull; Merah: harus diganti (&le;0 KM)</p>
             </div>
             <div class="flex items-center gap-2 flex-wrap text-[11px] font-bold">
               <span id="count-part-green" class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">🟢 Bagus: 0</span>
@@ -535,6 +561,15 @@
     const SUPABASE_ANON_KEY = 'sb_publishable_tjAlZnJZopWsHi-aUbezGg_l5JER4GQ';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+    const DEBT_WARN_DEFAULT_PCT = 30;
+    const DEBT_CREDIT_KEYS = [
+      'paylater hp',
+      'cicilan bank jago',
+      'cc bri',
+      'cc tokopedia card',
+      'cc yup'
+    ];
+
     let currentUser = null;
     let authMode = 'login';
     let currentTxType = 'expense';
@@ -568,6 +603,7 @@
       { name: 'Gas', category_type: 'expense' },
       { name: 'Cemilan Afisha', category_type: 'expense' },
       { name: 'Uang Makan', category_type: 'expense' },
+      { name: 'Dana Darurat', category_type: 'expense' },
       { name: 'Kasih Ibu', category_type: 'expense' },
       { name: 'Jatah Abang', category_type: 'expense' },
       { name: 'Servis Kendaraan', category_type: 'expense' },
@@ -589,6 +625,112 @@
       { keywords: ['busi', 'spark plug'], interval: 8000, label: 'Busi (standar 8.000 KM)', treatmentOffsetKm: 4000, treatmentDesc: 'Cek warna elektroda & celah busi untuk memastikan pembakaran optimal' },
       { keywords: ['ban depan', 'ban belakang', 'ban'], interval: 15000, label: 'Ban Motor (standar 15.000 KM)', treatmentOffsetKm: 500, treatmentDesc: 'Cek tekanan angin (PSI) & balancing/kedudukan ban setelah ±500 KM, lalu cek PSI rutin tiap minggu' }
     ];
+
+    function getDebtThresholdPct() {
+      const raw = localStorage.getItem('debtWarnThresholdPct');
+      if (raw === null) return DEBT_WARN_DEFAULT_PCT;
+      const saved = Number(raw);
+      return Number.isFinite(saved) && saved >= 5 && saved <= 100 ? saved : DEBT_WARN_DEFAULT_PCT;
+    }
+
+    function saveDebtThreshold() {
+      const el = document.getElementById('debt-warn-threshold');
+      const val = Math.min(100, Math.max(5, Number(el.value) || DEBT_WARN_DEFAULT_PCT));
+      el.value = val;
+      localStorage.setItem('debtWarnThresholdPct', String(val));
+      const income = monthTransactions.filter(t => t.transaction_type === 'income').reduce((s, t) => s + Number(t.amount), 0);
+      const expense = monthTransactions.filter(t => t.transaction_type === 'expense').reduce((s, t) => s + Number(t.amount), 0);
+      renderDebtSummary(expense, income);
+    }
+
+    function isDebtOrCreditTx(tx) {
+      const catName = (categories.find(c => c.id === tx.category_id)?.name || '').toLowerCase().trim();
+      const note = (tx.note || '').toLowerCase();
+      if (DEBT_CREDIT_KEYS.some(k => catName.includes(k))) return true;
+      return /\b(cc|paylater|cicilan)\b/.test(catName) || /\b(cc|paylater|cicilan)\b/.test(note);
+    }
+
+    function renderDebtSummary(monthExpense, monthIncome = 0) {
+      const thresholdInput = document.getElementById('debt-warn-threshold');
+      const warnPct = getDebtThresholdPct();
+      if (thresholdInput && document.activeElement !== thresholdInput) thresholdInput.value = warnPct;
+      const dangerPct = Math.min(100, warnPct + 15);
+
+      const debtTx = monthTransactions.filter(t => t.transaction_type === 'expense' && isDebtOrCreditTx(t));
+      const totalDebt = debtTx.reduce((s, t) => s + Number(t.amount), 0);
+      const expenseRatio = monthExpense > 0 ? Math.round((totalDebt / monthExpense) * 100) : 0;
+      const incomeRatio = monthIncome > 0 ? Math.round((totalDebt / monthIncome) * 100) : (totalDebt > 0 ? 100 : 0);
+      const maxAllowedDebt = Math.round((monthIncome * warnPct) / 100);
+
+      document.getElementById('stat-debt-total').textContent = formatIDR(totalDebt);
+      document.getElementById('stat-debt-ratio').textContent =
+        `${expenseRatio}% pengeluaran • ${monthIncome > 0 ? `${incomeRatio}% pemasukan (maks ${formatIDR(maxAllowedDebt)})` : 'belum ada pemasukan'}`;
+
+      const card = document.getElementById('debt-summary-card');
+      const badge = document.getElementById('debt-alert-badge');
+      const msg = document.getElementById('debt-alert-message');
+      const totalEl = document.getElementById('stat-debt-total');
+
+      card.className = 'rounded-2xl p-4 sm:p-5 border shadow-sm transition-colors ';
+      msg.classList.add('hidden');
+
+      if (totalDebt === 0) {
+        card.className += 'bg-white dark:bg-slate-900 border-slate-200/70 dark:border-slate-800';
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300';
+        badge.textContent = 'Tidak Ada Cicilan';
+        totalEl.className = 'text-lg sm:text-xl font-bold tabular-nums text-slate-500 dark:text-slate-400';
+      } else if (incomeRatio > dangerPct || (monthIncome === 0 && totalDebt > 0)) {
+        card.className += 'bg-rose-50/70 dark:bg-rose-950/30 border-rose-300 dark:border-rose-800';
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300';
+        badge.textContent = `Kritis (> ${dangerPct}%)`;
+        totalEl.className = 'text-lg sm:text-xl font-bold tabular-nums text-rose-600 dark:text-rose-400';
+        msg.className = 'mb-3 rounded-xl px-3.5 py-2 text-xs font-semibold bg-rose-100/90 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200';
+        msg.textContent = monthIncome > 0
+          ? `Peringatan: beban cicilan & CC mencapai ${incomeRatio}% dari pemasukan (melewati batas kritis ${dangerPct}%; batas aman ${warnPct}%).`
+          : 'Peringatan: ada cicilan/CC tercatat bulan ini sementara pemasukan belum diinput.';
+        msg.classList.remove('hidden');
+      } else if (incomeRatio > warnPct) {
+        card.className += 'bg-amber-50/70 dark:bg-amber-950/30 border-amber-300 dark:border-amber-800';
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300';
+        badge.textContent = `Waspada (> ${warnPct}%)`;
+        totalEl.className = 'text-lg sm:text-xl font-bold tabular-nums text-amber-700 dark:text-amber-300';
+        msg.className = 'mb-3 rounded-xl px-3.5 py-2 text-xs font-semibold bg-amber-100/90 text-amber-900 dark:bg-amber-900/50 dark:text-amber-200';
+        msg.textContent = `Perhatian: beban cicilan & CC berada di ${incomeRatio}% dari pemasukan (melewati batas maksimal ${warnPct}% / ${formatIDR(maxAllowedDebt)}).`;
+        msg.classList.remove('hidden');
+      } else {
+        card.className += 'bg-white dark:bg-slate-900 border-emerald-200/80 dark:border-emerald-800/70';
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300';
+        badge.textContent = `Aman (≤ ${warnPct}%)`;
+        totalEl.className = 'text-lg sm:text-xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400';
+      }
+
+      const totalsByKey = {};
+      DEBT_CREDIT_KEYS.forEach(k => { totalsByKey[k] = 0; });
+      debtTx.forEach(t => {
+        const catName = (categories.find(c => c.id === t.category_id)?.name || '').toLowerCase().trim();
+        const note = (t.note || '').toLowerCase();
+        const matched = DEBT_CREDIT_KEYS.find(k => catName.includes(k) || note.includes(k));
+        if (matched) totalsByKey[matched] += Number(t.amount);
+        else totalsByKey['lainnya'] = (totalsByKey['lainnya'] || 0) + Number(t.amount);
+      });
+
+      const labels = {
+        'paylater hp': 'Paylater HP',
+        'cicilan bank jago': 'Cicilan Bank Jago',
+        'cc bri': 'CC BRI',
+        'cc tokopedia card': 'CC Tokopedia Card',
+        'cc yup': 'CC Yup',
+        'lainnya': 'Cicilan / CC Lain'
+      };
+
+      const entries = Object.entries(totalsByKey).filter(([k, v]) => DEBT_CREDIT_KEYS.includes(k) || v > 0);
+      document.getElementById('debt-breakdown-list').innerHTML = entries.map(([key, val]) => `
+        <div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-800/60 p-3">
+          <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">${labels[key]}</p>
+          <p class="text-sm font-bold tabular-nums mt-1 ${val > 0 ? 'text-slate-800 dark:text-slate-100' : 'text-slate-400'}">${formatIDR(val)}</p>
+        </div>
+      `).join('');
+    }
 
     function syncFabVisibility() {
       const fab = document.getElementById('fab-update-km');
@@ -657,7 +799,6 @@
     function renderPartHealthPanel(logs, curKm) {
       const grid = document.getElementById('part-health-grid');
       const scheduled = (logs || []).filter(l => l.next_due_km);
-
       const latestByPart = [];
       const seen = new Set();
       for (const l of scheduled) {
@@ -839,24 +980,40 @@
       syncFabVisibility();
     });
 
-    async function ensureDefaultCategories() {
-      const { data: existing } = await sb.from('categories').select('id').limit(1);
-      if (existing && existing.length) return;
-      const rows = DEFAULT_CATEGORIES.map(c => ({ ...c, user_id: currentUser.id }));
-      await sb.from('categories').insert(rows);
+    async function syncDefaultCategories(existingCategories = []) {
+      if (!currentUser) return false;
+      const existingKeys = new Set(
+        (existingCategories || []).map(c => `${(c.category_type || '').toLowerCase()}::${(c.name || '').trim().toLowerCase()}`)
+      );
+      const missing = DEFAULT_CATEGORIES.filter(
+        c => !existingKeys.has(`${c.category_type.toLowerCase()}::${c.name.trim().toLowerCase()}`)
+      );
+      if (!missing.length) return false;
+      const { error } = await sb.from('categories').insert(missing.map(c => ({ ...c, user_id: currentUser.id })));
+      if (error) {
+        showToast('Gagal sinkron kategori: ' + error.message, true);
+        return false;
+      }
+      return true;
     }
 
     async function refreshAllData() {
       if (!currentUser) return;
-      await ensureDefaultCategories();
       const selectedMonth = document.getElementById('month-picker').value;
-      const [wRes, cRes, tRes, bRes, gRes] = await Promise.all([
+      let [wRes, cRes, tRes, bRes, gRes] = await Promise.all([
         sb.from('wallets').select('*').eq('is_archived', false).order('created_at'),
         sb.from('categories').select('*').order('name'),
         sb.from('transactions').select('*').order('transaction_date', { ascending: false }).order('created_at', { ascending: false }),
         sb.from('budgets').select('*').eq('month_year', selectedMonth),
         sb.from('savings_goals').select('*').order('created_at')
       ]);
+
+      const addedCategories = await syncDefaultCategories(cRes.data || []);
+      if (addedCategories) {
+        cRes = await sb.from('categories').select('*').order('name');
+        showToast('Kategori pengeluaran terbaru berhasil disinkronkan.');
+      }
+
       wallets = wRes.data || []; categories = cRes.data || []; allTransactions = tRes.data || [];
       budgets = bRes.data || []; goals = gRes.data || [];
       monthTransactions = allTransactions.filter(t => t.transaction_date.startsWith(selectedMonth));
@@ -901,6 +1058,8 @@
       document.getElementById('stat-month-income').textContent = formatIDR(income);
       document.getElementById('stat-month-expense').textContent = formatIDR(expense);
       document.getElementById('stat-month-net').textContent = formatIDR(income - expense);
+      renderDebtSummary(expense, income);
+
       const listEl = document.getElementById('wallets-list');
       if (!wallets.length) return (listEl.innerHTML = '<p class="text-xs text-slate-400">Belum ada dompet aktif.</p>');
       listEl.innerHTML = wallets.map(w => `
