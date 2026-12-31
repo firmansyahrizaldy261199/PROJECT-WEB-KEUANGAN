@@ -1091,13 +1091,39 @@
       if (!wallets.length) return (listEl.innerHTML = '<p class="text-xs text-slate-400">Belum ada dompet aktif.</p>');
       listEl.innerHTML = wallets.map(w => `
         <div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3.5">
-          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span class="font-semibold text-slate-700 dark:text-slate-200">${w.name}</span>
-            <span class="uppercase text-[10px] px-2 py-0.5 rounded-full bg-slate-200/70 dark:bg-slate-700">${w.wallet_type}</span>
+          <div class="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <span class="font-semibold text-slate-700 dark:text-slate-200 truncate">${w.name}</span>
+            <span class="uppercase text-[10px] px-2 py-0.5 rounded-full bg-slate-200/70 dark:bg-slate-700 shrink-0">${w.wallet_type}</span>
           </div>
           <p class="text-base font-bold mt-1.5 tabular-nums">${formatIDR(getWalletBalance(w))}</p>
+          <div class="mt-2.5 pt-2 border-t border-slate-200/70 dark:border-slate-700/70 flex items-center justify-end gap-3 text-[11px] font-semibold">
+            <button type="button" onclick="archiveWallet('${w.id}')" class="text-amber-600 dark:text-amber-400 hover:underline">Arsip</button>
+            <button type="button" onclick="deleteWallet('${w.id}')" class="text-rose-600 dark:text-rose-400 hover:underline">Hapus</button>
+          </div>
         </div>
       `).join('');
+    }
+
+    async function archiveWallet(id) {
+      const w = wallets.find(item => item.id === id);
+      if (!confirm(`Arsipkan dompet "${w?.name || 'ini'}"? Riwayat transaksi lama tetap tersimpan.`)) return;
+      const { error } = await sb.from('wallets').update({ is_archived: true }).eq('id', id);
+      if (error) return showToast('Gagal mengarsipkan dompet: ' + error.message, true);
+      showToast('Dompet diarsipkan.');
+      refreshAllData();
+    }
+
+    async function deleteWallet(id) {
+      const w = wallets.find(item => item.id === id);
+      const txCount = allTransactions.filter(t => t.wallet_id === id).length;
+      if (txCount > 0) {
+        return showToast(`Dompet "${w?.name || ''}" punya ${txCount} transaksi. Gunakan Arsip agar riwayat aman.`, true);
+      }
+      if (!confirm(`Hapus permanen dompet "${w?.name || 'ini'}"?`)) return;
+      const { error } = await sb.from('wallets').delete().eq('id', id);
+      if (error) return showToast('Gagal menghapus dompet: ' + error.message, true);
+      showToast('Dompet dihapus permanen.');
+      refreshAllData();
     }
 
     async function saveTransaction(e) {
