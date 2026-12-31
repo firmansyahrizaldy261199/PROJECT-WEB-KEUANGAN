@@ -626,6 +626,27 @@
       { keywords: ['ban depan', 'ban belakang', 'ban'], interval: 15000, label: 'Ban Motor (standar 15.000 KM)', treatmentOffsetKm: 500, treatmentDesc: 'Cek tekanan angin (PSI) & balancing/kedudukan ban setelah ±500 KM, lalu cek PSI rutin tiap minggu' }
     ];
 
+    function getUniqueCategories(type = null) {
+      const filtered = type
+        ? categories.filter(c => c.category_type === type)
+        : categories.slice();
+
+      filtered.sort((a, b) => {
+        const aMine = currentUser && a.user_id === currentUser.id ? 0 : 1;
+        const bMine = currentUser && b.user_id === currentUser.id ? 0 : 1;
+        if (aMine !== bMine) return aMine - bMine;
+        return String(a.created_at || '').localeCompare(String(b.created_at || ''));
+      });
+
+      const seen = new Set();
+      return filtered.filter(c => {
+        const key = `${(c.category_type || '').toLowerCase()}::${(c.name || '').trim().toLowerCase()}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    }
+
     function getDebtThresholdPct() {
       const raw = localStorage.getItem('debtWarnThresholdPct');
       if (raw === null) return DEBT_WARN_DEFAULT_PCT;
@@ -983,7 +1004,9 @@
     async function syncDefaultCategories(existingCategories = []) {
       if (!currentUser) return false;
       const existingKeys = new Set(
-        (existingCategories || []).map(c => `${(c.category_type || '').toLowerCase()}::${(c.name || '').trim().toLowerCase()}`)
+        (existingCategories || []).map(
+          c => `${(c.category_type || '').toLowerCase()}::${(c.name || '').trim().toLowerCase()}`
+        )
       );
       const missing = DEFAULT_CATEGORIES.filter(
         c => !existingKeys.has(`${c.category_type.toLowerCase()}::${c.name.trim().toLowerCase()}`)
@@ -1021,10 +1044,14 @@
     }
 
     function populateSelects() {
+      const uniqueTxCats = getUniqueCategories(currentTxType);
       const catSelect = document.getElementById('tx-category');
-      catSelect.innerHTML = categories.filter(c => c.category_type === currentTxType).map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      catSelect.innerHTML = uniqueTxCats.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+
+      const uniqueBudgetCats = getUniqueCategories('expense');
       const budgetCatSelect = document.getElementById('budget-category');
-      budgetCatSelect.innerHTML = categories.filter(c => c.category_type === 'expense').map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      budgetCatSelect.innerHTML = uniqueBudgetCats.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+
       const walletSelect = document.getElementById('tx-wallet');
       const filterWallet = document.getElementById('filter-wallet');
       walletSelect.innerHTML = wallets.map(w => `<option value="${w.id}">${w.name}</option>`).join('');
